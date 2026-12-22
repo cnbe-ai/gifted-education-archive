@@ -1,8 +1,8 @@
 import { useEffect } from 'react';
-import { X, ExternalLink, Calendar, User, Tag, BookOpen, Trash2 } from 'lucide-react';
+import { X, ExternalLink, Calendar, User, Tag, BookOpen, Pencil, Trash2 } from 'lucide-react';
 import { LEVEL_BADGE_STYLES, TYPE_BADGE_STYLES } from '../data/sampleResources.js';
 
-export default function ResourceModal({ resource, onClose, onDeleteDraft }) {
+export default function ResourceModal({ resource, isAdmin, onClose, onEdit, onDelete }) {
   useEffect(() => {
     if (!resource) return undefined;
     const handleKeyDown = (event) => {
@@ -58,11 +58,6 @@ export default function ResourceModal({ resource, onClose, onDeleteDraft }) {
           >
             {resource.type}
           </span>
-          {resource.isDraft && (
-            <span className="inline-flex items-center rounded-full bg-rose-50 px-2.5 py-1 text-xs font-semibold text-rose-700 ring-1 ring-rose-200 ring-inset">
-              브라우저 메모리 임시 초고
-            </span>
-          )}
         </div>
 
         <h2
@@ -114,26 +109,39 @@ export default function ResourceModal({ resource, onClose, onDeleteDraft }) {
         )}
 
         <div className="flex flex-col-reverse gap-2.5 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
               onClick={onClose}
-              className="w-full rounded-xl border border-slate-200 bg-white px-5 py-2.5 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-50 sm:w-auto"
+              className="rounded-xl border border-slate-200 bg-white px-5 py-2.5 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-50"
             >
               닫기
             </button>
-            {resource.isDraft && onDeleteDraft && (
-              <button
-                type="button"
-                onClick={() => {
-                  onDeleteDraft(resource.id);
-                  onClose();
-                }}
-                className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 px-4 py-2.5 text-sm font-semibold text-rose-700 transition-colors hover:bg-rose-100"
-              >
-                <Trash2 className="h-4 w-4" />
-                초고 삭제
-              </button>
+
+            {isAdmin && (
+              <>
+                <button
+                  type="button"
+                  onClick={() => {
+                    onClose();
+                    onEdit(resource);
+                  }}
+                  className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-blue-200 bg-blue-50 px-4 py-2.5 text-sm font-semibold text-[#2B4C7E] transition-colors hover:bg-blue-100"
+                >
+                  <Pencil className="h-4 w-4" />
+                  수정
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    onDelete(resource);
+                  }}
+                  className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 px-4 py-2.5 text-sm font-semibold text-rose-700 transition-colors hover:bg-rose-100"
+                >
+                  <Trash2 className="h-4 w-4" />
+                  삭제
+                </button>
+              </>
             )}
           </div>
 

@@ -1,7 +1,7 @@
-import { ExternalLink, FileText, Trash2, Calendar, User } from 'lucide-react';
+import { ExternalLink, FileText, Pencil, Trash2, Calendar, User } from 'lucide-react';
 import { LEVEL_BADGE_STYLES, TYPE_BADGE_STYLES } from '../data/sampleResources.js';
 
-export default function ResourceCard({ resource, onSelect, onDeleteDraft }) {
+export default function ResourceCard({ resource, isAdmin, onSelect, onEdit, onDelete }) {
   const levelClass =
     LEVEL_BADGE_STYLES[resource.level] || 'bg-slate-50 text-slate-700 border-slate-200';
   const typeClass = TYPE_BADGE_STYLES[resource.type] || 'bg-slate-100 text-slate-700';
@@ -34,25 +34,33 @@ export default function ResourceCard({ resource, onSelect, onDeleteDraft }) {
           >
             {resource.type}
           </span>
-          {resource.isDraft && (
-            <span className="inline-flex items-center rounded-full bg-rose-50 px-2 py-0.5 text-[11px] font-semibold text-rose-700 ring-1 ring-rose-200 ring-inset">
-              임시 초고
-            </span>
-          )}
         </div>
 
-        {resource.isDraft && onDeleteDraft && (
-          <button
-            type="button"
-            title="임시 초고 삭제"
-            onClick={(e) => {
-              e.stopPropagation();
-              onDeleteDraft(resource.id);
-            }}
-            className="rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-rose-50 hover:text-rose-600"
-          >
-            <Trash2 className="h-4 w-4" />
-          </button>
+        {isAdmin && (
+          <div className="flex items-center gap-1">
+            <button
+              type="button"
+              title="자료 수정"
+              onClick={(e) => {
+                e.stopPropagation();
+                onEdit(resource);
+              }}
+              className="rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-blue-50 hover:text-[#2B4C7E]"
+            >
+              <Pencil className="h-4 w-4" />
+            </button>
+            <button
+              type="button"
+              title="자료 삭제"
+              onClick={(e) => {
+                e.stopPropagation();
+                onDelete(resource);
+              }}
+              className="rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-rose-50 hover:text-rose-600"
+            >
+              <Trash2 className="h-4 w-4" />
+            </button>
+          </div>
         )}
       </div>
 
@@ -81,7 +89,7 @@ export default function ResourceCard({ resource, onSelect, onDeleteDraft }) {
         <div className="flex min-w-0 items-center gap-3">
           <span className="flex items-center gap-1 truncate">
             <User className="h-3.5 w-3.5 shrink-0 text-slate-400" />
-            <span className="truncate">{resource.author || '작성 교원'}</span>
+            <span className="truncate">{resource.author || '영재교육 담당교원'}</span>
           </span>
           {resource.year && (
             <span className="flex shrink-0 items-center gap-1">
