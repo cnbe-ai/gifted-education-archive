@@ -14,6 +14,7 @@ import {
   Loader2,
   AlertCircle,
   CheckCircle2,
+  KeyRound,
 } from 'lucide-react';
 import { onAuthStateChanged, signInWithPopup, signOut } from 'firebase/auth';
 import {
@@ -38,6 +39,12 @@ import {
 import ResourceCard from './components/ResourceCard.jsx';
 import ResourceModal from './components/ResourceModal.jsx';
 import IdeaDraftForm from './components/IdeaDraftForm.jsx';
+import AiSettingsModal from './components/AiSettingsModal.jsx';
+import {
+  getSavedGeminiApiKey,
+  saveGeminiApiKey,
+  clearGeminiApiKey,
+} from './utils/gemini.js';
 
 export default function App() {
   const [user, setUser] = useState(null);
@@ -59,7 +66,22 @@ export default function App() {
   const [searchQuery, setSearchQuery] = useState('');
   const [activeResource, setActiveResource] = useState(null);
 
+  const [geminiApiKey, setGeminiApiKey] = useState(() => getSavedGeminiApiKey());
+  const [isAiSettingsOpen, setIsAiSettingsOpen] = useState(false);
+
   const isAdmin = isAdminUser(user);
+
+  const handleSaveGeminiKey = (newKey) => {
+    const saved = saveGeminiApiKey(newKey);
+    setGeminiApiKey(saved);
+    showToast('Gemini API 키가 이 브라우저에 저장되었습니다.');
+  };
+
+  const handleDeleteGeminiKey = () => {
+    clearGeminiApiKey();
+    setGeminiApiKey('');
+    showToast('저장된 Gemini API 키가 삭제되었습니다.');
+  };
 
   const showToast = (message) => {
     setToast(message);
@@ -409,6 +431,19 @@ export default function App() {
                 <div className="flex flex-wrap items-center gap-2">
                   <button
                     type="button"
+                    onClick={() => setIsAiSettingsOpen(true)}
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-violet-300 bg-white px-3 py-1.5 text-xs font-semibold text-violet-800 transition-colors hover:bg-violet-50"
+                  >
+                    <KeyRound className="h-3.5 w-3.5" />
+                    AI 설정 (API 키)
+                    <span
+                      className={`h-2 w-2 rounded-full ${
+                        geminiApiKey ? 'bg-emerald-500' : 'bg-amber-400'
+                      }`}
+                    />
+                  </button>
+                  <button
+                    type="button"
                     onClick={handleSeedSamples}
                     disabled={isSeeding}
                     className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-300 bg-white px-3 py-1.5 text-xs font-semibold text-emerald-800 transition-colors hover:bg-emerald-100 disabled:opacity-60"
@@ -622,6 +657,8 @@ export default function App() {
         ) : (
           <IdeaDraftForm
             editingResource={editingResource}
+            geminiApiKey={geminiApiKey}
+            onOpenAiSettings={() => setIsAiSettingsOpen(true)}
             onSave={handleSaveResource}
             onCancel={() => {
               setEditingResource(null);
@@ -643,6 +680,16 @@ export default function App() {
         onEdit={handleOpenEdit}
         onDelete={handleDeleteResource}
       />
+
+      {isAdmin && (
+        <AiSettingsModal
+          isOpen={isAiSettingsOpen}
+          currentApiKey={geminiApiKey}
+          onSave={handleSaveGeminiKey}
+          onDelete={handleDeleteGeminiKey}
+          onClose={() => setIsAiSettingsOpen(false)}
+        />
+      )}
     </div>
   );
 }
